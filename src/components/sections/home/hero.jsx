@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
+import Container from '../../common/Container'
 import heroData from '../../../dummyData/heroData'
 
 const Hero = () => {
     return (
         <section className="bg-white py-8">
-            <div className="mx-auto max-w-7xl px-4">
+            <Container className="px-4">
                 <div className="relative flex min-h-[440px] items-center overflow-hidden rounded-2xl bg-[#D9D9D9] md:min-h-[480px]">
                     <img
                         alt={heroData.imageAlt}
@@ -28,17 +29,25 @@ const Hero = () => {
                 </div>
 
                 <div className="mt-10 grid grid-cols-1 items-start gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                    {heroData.features.map(({ title, description, Icon }) => (
-                        <div className="flex items-start gap-3" key={title}>
-                            <Icon aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-[#2B2B2B]" strokeWidth={1.5} />
-                            <div>
-                                <h2 className="text-sm font-bold text-[#2B2B2B]">{title}</h2>
-                                <p className="mt-0.5 text-xs text-[#666666]">{description}</p>
+                    {heroData.features.map((feature) => {
+                        const Icon = feature.Icon
+
+                        return (
+                            <div className="flex items-start gap-3" key={feature.title}>
+                                <Icon
+                                    aria-hidden="true"
+                                    className="mt-0.5 h-5 w-5 shrink-0 text-[#2B2B2B]"
+                                    strokeWidth={1.5}
+                                />
+                                <div>
+                                    <h2 className="text-sm font-bold text-[#2B2B2B]">{feature.title}</h2>
+                                    <p className="mt-0.5 text-xs text-[#666666]">{feature.description}</p>
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        )
+                    })}
                 </div>
-            </div>
+            </Container>
         </section>
     )
 }

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
+import Container from '../common/Container'
 import flagIcon from '../../assets/image/flagIcon.png'
 import { FaFacebookF, FaInstagram, FaTwitter } from 'react-icons/fa'
+import { promotionLinksData } from '../../dummyData/promotionLinksData'
 
 const categories = [
     { label: 'Electronics & Gadgets', to: '/category/electronics' },
@@ -101,25 +103,61 @@ const Navbar = () => {
     const toggleMenu = (name) => {
         setCategoryOpen(false)
         setProductOpen(false)
-        setOpenMenu((current) => current === name ? '' : name)
+        setOpenMenu((current) => {
+            if (current === name) {
+                return ''
+            }
+
+            return name
+        })
+    }
+
+    const toggleCategories = () => {
+        setCategoryOpen((current) => !current)
+        setProductOpen(false)
+        setOpenMenu('')
+    }
+
+    const toggleProducts = () => {
+        setProductOpen((current) => !current)
+        setCategoryOpen(false)
+        setOpenMenu('')
+    }
+
+    const selectCurrency = (value) => {
+        setCurrency(value)
+        closeMenu()
+    }
+
+    const selectLanguage = (value) => {
+        setLanguage(value)
+        closeMenu()
     }
 
     const submitSearch = (event) => {
         event.preventDefault()
         const query = search.trim()
-        if (query) {
-            setOpenMenu('')
-            navigate(`/search?q=${encodeURIComponent(query)}`)
+
+        if (!query) {
+            return
         }
+
+        setOpenMenu('')
+        navigate(`/search?q=${encodeURIComponent(query)}`)
     }
 
     const goToPromotion = (path, sectionId) => {
         closeMenu()
-        const section = window.location.pathname === '/' && document.getElementById(sectionId)
-        if (section) {
-            section.scrollIntoView({ behavior: 'smooth', block: 'start' })
-            return
+
+        if (window.location.pathname === '/') {
+            const section = document.getElementById(sectionId)
+
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                return
+            }
         }
+
         navigate(path)
     }
 
@@ -136,11 +174,7 @@ const Navbar = () => {
                 <button
                     aria-expanded={categoryOpen}
                     className="flex items-center gap-2 whitespace-nowrap py-3 transition hover:text-white/80"
-                    onClick={() => {
-                        setCategoryOpen((current) => !current)
-                        setProductOpen(false)
-                        setOpenMenu('')
-                    }}
+                    onClick={toggleCategories}
                     type="button"
                 >
                     <Icon><path d="M4 6h16M4 12h16M4 18h16" /></Icon>
@@ -152,11 +186,7 @@ const Navbar = () => {
                 <button
                     aria-expanded={productOpen}
                     className="flex items-center gap-1.5 whitespace-nowrap py-3 transition hover:text-white/80"
-                    onClick={() => {
-                        setProductOpen((current) => !current)
-                        setCategoryOpen(false)
-                        setOpenMenu('')
-                    }}
+                    onClick={toggleProducts}
                     type="button"
                 >
                     Products <ChevronDown />
@@ -169,36 +199,22 @@ const Navbar = () => {
     )
 
     const promotionLinks = (
-        <>
-            <button
-                className="flex items-center gap-1.5 whitespace-nowrap py-3 transition hover:text-white/80"
-                onClick={() => goToPromotion('/limited-sale', 'limited-sale')}
-                type="button"
-            >
-                LIMITED SALE
+        <>{promotionLinksData.map((item,index)=>(
+            <button key={index} className="flex items-center gap-1.5 whitespace-nowrap py-3 transition hover:text-white/80"type="button">
+                {item.label}
+                {item.icon &&
                 <Icon className="h-4 w-4"><path d="M12 3 9.5 9h4L11 15l6-8h-4l2-4zM5 21h14" /></Icon>
+                }
             </button>
-            <button
-                className="whitespace-nowrap py-3 transition hover:text-white/80"
-                onClick={() => goToPromotion('/best-seller', 'best-seller')}
-                type="button"
-            >
-                Best Seller
-            </button>
-            <button
-                className="whitespace-nowrap py-3 transition hover:text-white/80"
-                onClick={() => goToPromotion('/new-arrival', 'new-arrival')}
-                type="button"
-            >
-                New Arrival
-            </button>
+
+        ))}
         </>
     )
 
     return (
         <header className="relative z-40 w-full bg-white text-black" ref={headerRef}>
             <div className="hidden border-b border-gray-100 text-xs text-gray-500 sm:block">
-                <div className="mx-auto flex max-w-figma items-center justify-between px-4 py-2.5 sm:px-6 lg:px-10">
+                <Container maxWidth="max-w-figma" className="flex items-center justify-between px-4 py-2.5 sm:px-6 lg:px-10">
                     <div className="flex items-center gap-3">
                         <span className="flex items-center gap-1.5 whitespace-nowrap">
                             <Icon className="h-3.5 w-3.5"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></Icon>
@@ -227,7 +243,7 @@ const Navbar = () => {
                                         <button
                                             className="block w-full px-4 py-2 text-left hover:bg-orange-10 hover:text-orange"
                                             key={value}
-                                            onClick={() => { setCurrency(value); closeMenu() }}
+                                            onClick={() => selectCurrency(value)}
                                             type="button"
                                         >
                                             {value}
@@ -245,8 +261,10 @@ const Navbar = () => {
                                 type="button"
                             >
                                 <span aria-hidden="true">
-                                <img className="h-3.5 w-3.5 rounded-sm" src={flagIcon} alt="" />    
-                                </span>{language}<ChevronDown />
+                                    <img alt="" className="h-3.5 w-3.5 rounded-sm" src={flagIcon} />
+                                </span>
+                                {language}
+                                <ChevronDown />
                             </button>
                             {openMenu === 'language' && (
                                 <div className="absolute right-0 top-full z-30 mt-2 min-w-28 rounded-lg border border-gray-100 bg-white py-1 text-sm shadow-lg">
@@ -254,7 +272,7 @@ const Navbar = () => {
                                         <button
                                             className="block w-full px-4 py-2 text-left hover:bg-orange-10 hover:text-orange"
                                             key={value}
-                                            onClick={() => { setLanguage(value); closeMenu() }}
+                                            onClick={() => selectLanguage(value)}
                                             type="button"
                                         >
                                             {value}
@@ -276,10 +294,10 @@ const Navbar = () => {
                             </NavLink>
                         </div>
                     </div>
-                </div>
+                </Container>
             </div>
 
-            <div className="mx-auto flex max-w-figma flex-wrap items-center justify-between gap-x-6 gap-y-4 px-4 py-5 sm:px-6 sm:py-6 lg:flex-nowrap lg:px-10">
+            <Container maxWidth="max-w-figma" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 px-4 py-5 sm:px-6 sm:py-6 lg:flex-nowrap lg:px-10">
                 <Link aria-label="e-shop home" className="shrink-0 text-2xl font-bold tracking-tight text-black" onClick={closeMenu} to="/">
                     e-shop<span className="text-orange">.</span>
                 </Link>
@@ -320,10 +338,10 @@ const Navbar = () => {
                         </span>
                     </Link>
                 </div>
-            </div>
+            </Container>
 
             <nav aria-label="Main navigation" className="bg-[#FF624C] text-sm font-semibold text-white">
-                <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-6 px-4">
+                <Container className="flex h-14 items-center justify-between gap-6 px-4">
                     <div className="hidden items-center gap-8 md:flex lg:gap-10">{navItems}</div>
                     <button
                         aria-expanded={isMobileOpen}
@@ -336,7 +354,7 @@ const Navbar = () => {
                         Menu
                     </button>
                     <div className="hidden items-center gap-7 md:flex lg:gap-9">{promotionLinks}</div>
-                </div>
+                </Container>
                 {isMobileOpen && (
                     <div className="border-t border-white/20 px-4 pb-3 sm:px-6 md:hidden">
                         <div className="flex flex-col items-start gap-1">{navItems}</div>

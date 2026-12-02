@@ -1,25 +1,38 @@
 import { useState } from 'react'
 import { FaArrowLeft, FaArrowRight } from 'react-icons/fa'
 import { Link } from 'react-router-dom'
+import Container from '../../common/Container'
 import ProductCard from '../../common/ProductCard'
 import featuredData from '../../../dummyData/featuredData'
 
 const Featured = () => {
     const [activeIndex, setActiveIndex] = useState(0)
     const { products } = featuredData
-    const orderedProducts = products.map((_, index) => products[(index + activeIndex) % products.length])
+
+    const getOrderedProducts = () => {
+        const ordered = []
+
+        for (let index = 0; index < products.length; index += 1) {
+            const productIndex = (index + activeIndex) % products.length
+            ordered.push(products[productIndex])
+        }
+
+        return ordered
+    }
 
     const showPrevious = () => {
+        if (products.length === 0) return
         setActiveIndex((current) => (current - 1 + products.length) % products.length)
     }
 
     const showNext = () => {
+        if (products.length === 0) return
         setActiveIndex((current) => (current + 1) % products.length)
     }
 
     return (
         <section className="bg-white py-8">
-            <div className="mx-auto max-w-7xl px-4">
+            <Container className="px-4">
                 <div className="flex items-center justify-between">
                     <h2 className="text-lg font-bold text-[#303030]">{featuredData.title}</h2>
                     <Link
@@ -33,7 +46,7 @@ const Featured = () => {
 
                 <div className="relative mt-5">
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-2">
-                        {orderedProducts.map((product) => (
+                        {getOrderedProducts().map((product) => (
                             <ProductCard key={product.id} product={product} />
                         ))}
                     </div>
@@ -80,7 +93,7 @@ const Featured = () => {
                         </article>
                     ))}
                 </div>
-            </div>
+            </Container>
         </section>
     )
 }

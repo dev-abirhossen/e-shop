@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { FaChevronDown, FaChevronRight, FaTimes } from 'react-icons/fa'
 import faqData from '../../../dummyData/faqData'
+import Container from '../../common/Container'
 
-const dotColors = {
-    light: 'bg-white',
-    dark: 'bg-[#303030]',
-    coral: 'bg-[#FF624C]',
+const getDotClass = (color) => {
+    if (color === 'dark') return 'bg-[#303030]'
+    if (color === 'coral') return 'bg-[#FF624C]'
+    return 'bg-white'
 }
 
 const FaqSection = () => {
@@ -37,29 +38,52 @@ const FaqSection = () => {
         setIsSubmitted(true)
     }
 
+    const toggleQuestion = (itemId) => {
+        if (openItem === itemId) {
+            setOpenItem('')
+        } else {
+            setOpenItem(itemId)
+        }
+    }
+
+    const openQuestionForm = () => {
+        setIsSubmitted(false)
+        setIsFormOpen(true)
+    }
+
     return (
-        <section className="mx-auto max-w-7xl px-4 py-10 font-Montserrat">
-            <div className="grid grid-cols-1 items-center gap-10 rounded-2xl bg-[#F2F2F2] px-6 py-12 sm:px-10 md:px-14 md:py-16 lg:grid-cols-12 lg:gap-12">
+        <section className=" px-4 py-10 font-Montserrat bg-gray1">
+          <Container>
+              <div className="grid grid-cols-1 items-center gap-10 rounded-2xl bg-[#F2F2F2] px-6 py-12 sm:px-10 md:px-14 md:py-16 lg:grid-cols-12 lg:gap-12">
                 <div className="flex flex-col gap-4 lg:col-span-7">
                     {faqData.items.map((item) => {
                         const isOpen = openItem === item.id
+                        let cardClassName = 'rounded-xl bg-white px-6 py-5 transition-all duration-200 border border-transparent'
+                        let badgeClassName = 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FF624C] text-white'
+                        let answerClassName = 'grid transition-[grid-template-rows] duration-200 grid-rows-[0fr]'
+                        let ArrowIcon = FaChevronRight
+
+                        if (isOpen) {
+                            cardClassName = 'rounded-xl bg-white px-6 py-5 transition-all duration-200 border border-gray-200'
+                            badgeClassName = 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#FF624C]/50 text-[#FF624C]'
+                            answerClassName = 'grid transition-[grid-template-rows] duration-200 grid-rows-[1fr]'
+                            ArrowIcon = FaChevronDown
+                        }
 
                         return (
                             <article
-                                className={`rounded-xl bg-white px-6 py-5 transition-all duration-200 ${isOpen ? 'border border-gray-200' : 'border border-transparent'}`}
+                                className={cardClassName}
                                 key={item.id}
                             >
                                 <button
                                     aria-controls={`faq-answer-${item.id}`}
                                     aria-expanded={isOpen}
                                     className="flex w-full items-center gap-4 text-left"
-                                    onClick={() => setOpenItem((current) => current === item.id ? '' : item.id)}
+                                    onClick={() => toggleQuestion(item.id)}
                                     type="button"
                                 >
-                                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${isOpen ? 'border border-[#FF624C]/50 text-[#FF624C]' : 'bg-[#FF624C] text-white'}`}>
-                                        {isOpen
-                                            ? <FaChevronDown aria-hidden="true" className="h-2 w-2" />
-                                            : <FaChevronRight aria-hidden="true" className="h-2 w-2" />}
+                                    <span className={badgeClassName}>
+                                        <ArrowIcon aria-hidden="true" className="h-2 w-2" />
                                     </span>
                                     <span className="text-sm font-semibold text-[#2B2B2B] sm:text-base">
                                         {item.question}
@@ -67,7 +91,7 @@ const FaqSection = () => {
                                 </button>
                                 <div
                                     aria-hidden={!isOpen}
-                                    className={`grid transition-[grid-template-rows] duration-200 ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+                                    className={answerClassName}
                                     id={`faq-answer-${item.id}`}
                                 >
                                     <div className="overflow-hidden">
@@ -84,7 +108,7 @@ const FaqSection = () => {
                 <div className="relative flex flex-col justify-center lg:col-span-5">
                     <div aria-hidden="true" className="absolute -top-8 right-0 grid grid-cols-5 gap-3">
                         {faqData.dotPattern.map((color, index) => (
-                            <span className={`h-1.5 w-1.5 rounded-full ${dotColors[color]}`} key={index} />
+                            <span className={`h-1.5 w-1.5 rounded-full ${getDotClass(color)}`} key={index} />
                         ))}
                     </div>
                     <h2 className="whitespace-pre-line text-3xl font-bold leading-[1.15] text-[#2B2B2B] sm:text-4xl">
@@ -95,10 +119,7 @@ const FaqSection = () => {
                     </p>
                     <button
                         className="w-fit rounded-md bg-[#FF624C] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#e8533f]"
-                        onClick={() => {
-                            setIsSubmitted(false)
-                            setIsFormOpen(true)
-                        }}
+                        onClick={openQuestionForm}
                         type="button"
                     >
                         {faqData.content.askButtonText}
@@ -175,6 +196,7 @@ const FaqSection = () => {
                     </div>
                 </div>
             )}
+          </Container>
         </section>
     )
 }

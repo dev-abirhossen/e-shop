@@ -5,6 +5,7 @@ import { Navigation } from 'swiper/modules'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import 'swiper/css'
 import 'swiper/css/navigation'
+import Container from '../../common/Container'
 import ProductCard from '../../common/ProductCard'
 import newProductsData from '../../../dummyData/newProductsData'
 
@@ -24,13 +25,20 @@ const NewProducts = () => {
     }, [])
 
     const allProducts = newProductsData.batches.flat()
-    const batchProducts = newProductsData.batches[activeBatch]
-    const matchingBatchProducts = batchProducts.filter((product) => (
-        selectedCategory === 'all' || product.category === selectedCategory
-    ))
-    const displayedProducts = matchingBatchProducts.length > 0
-        ? matchingBatchProducts
-        : allProducts.filter((product) => product.category === selectedCategory)
+    const currentBatchProducts = newProductsData.batches[activeBatch]
+    const matchingBatchProducts = []
+
+    currentBatchProducts.forEach((product) => {
+        if (selectedCategory === 'all' || product.category === selectedCategory) {
+            matchingBatchProducts.push(product)
+        }
+    })
+
+    let displayedProducts = matchingBatchProducts
+
+    if (matchingBatchProducts.length === 0) {
+        displayedProducts = allProducts.filter((product) => product.category === selectedCategory)
+    }
 
     const days = Math.floor(remainingSeconds / 86400)
     const hours = Math.floor((remainingSeconds % 86400) / 3600)
@@ -39,14 +47,25 @@ const NewProducts = () => {
     const timerValues = [days, hours, minutes, seconds]
     const timerLabels = ['Days', 'Hours', 'Minutes', 'Seconds']
 
+    const handleCategoryChange = (event) => {
+        setSelectedCategory(event.target.value)
+        setActiveBatch(0)
+    }
+
     const loadNextBatch = () => {
-        setActiveBatch((current) => (current + 1) % newProductsData.batches.length)
+        setActiveBatch((currentBatch) => {
+            if (currentBatch === newProductsData.batches.length - 1) {
+                return 0
+            }
+
+            return currentBatch + 1
+        })
     }
 
     return (
         <>
             <section className="bg-white py-8">
-                <div className="mx-auto max-w-7xl px-4">
+                <Container className="px-4">
                     <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
                         <h2 className="text-lg font-bold text-[#303030]">{newProductsData.title}</h2>
                         <label className="flex items-center gap-2 text-xs text-gray-500">
@@ -54,10 +73,7 @@ const NewProducts = () => {
                             <select
                                 aria-label={newProductsData.sortLabel}
                                 className="cursor-pointer border-0 bg-transparent pr-5 text-xs font-medium text-[#FF624C] outline-none"
-                                onChange={(event) => {
-                                    setSelectedCategory(event.target.value)
-                                    setActiveBatch(0)
-                                }}
+                                onChange={handleCategoryChange}
                                 value={selectedCategory}
                             >
                                 {newProductsData.categories.map((category) => (
@@ -84,11 +100,11 @@ const NewProducts = () => {
                             {newProductsData.loadMoreText}
                         </button>
                     </div>
-                </div>
+                </Container>
             </section>
 
             <section className="bg-[#F5F5F5] py-10">
-                <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 md:grid-cols-[0.85fr_1.7fr]">
+                <Container className="grid grid-cols-1 items-center gap-8 px-4 md:grid-cols-[0.85fr_1.7fr]">
                     <div className="flex flex-col items-start">
                         <h2 className="text-2xl font-bold text-[#303030]">{newProductsData.sale.title}</h2>
                         <div aria-label="Spring sale countdown" className="mt-5 flex items-start gap-2 sm:gap-3">
@@ -144,7 +160,7 @@ const NewProducts = () => {
                             <FaArrowRight aria-hidden="true" className="h-3 w-3" />
                         </button>
                     </div>
-                </div>
+                </Container>
             </section>
         </>
     )
