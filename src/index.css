@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+
+@theme{
+  /* font start here  */
+    --font-Montserrat: "Montserrat", sans-serif;
+    --font-Poppins: "Poppins", sans-serif;
+  /* font start here  */
+
+  /* ========color start here =========== */
+  --color-black1: #303030;
+  --color-gray1: #F4F4F4;
+  /* ========color end here =========== */
+}
