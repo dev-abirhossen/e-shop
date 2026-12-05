@@ -183,14 +183,14 @@ const Navbar = () => {
                 {categoryOpen && <MenuLinkList items={categories} onSelect={closeMenu} />}
             </div>
             <div className="relative">
-                <button
+                <NavLink
                     aria-expanded={productOpen}
-                    className="flex items-center gap-1.5 whitespace-nowrap py-3 transition hover:text-white/80"
-                    onClick={toggleProducts}
-                    type="button"
+                    className="flex items-center transition-all duration-300 gap-1.5 whitespace-nowrap py-3  hover:text-white/80"
+                    onClick={toggleProducts} 
+                    to="/products"
                 >
                     Products <ChevronDown />
-                </button>
+                </NavLink>
                 {productOpen && <MenuLinkList items={products} onSelect={closeMenu} />}
             </div>
             <Link className="whitespace-nowrap py-3 transition hover:text-white/80" onClick={closeMenu} to="/blog">Blog</Link>

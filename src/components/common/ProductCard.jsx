@@ -7,16 +7,21 @@ const ProductCard = ({
     onAddToCart,
     onToggleWishlist,
     onShare,
+    viewMode = 'grid',
 }) => {
     const discountPercent = product.discountPercent ?? product.discount
     const hasDiscount = Boolean(discountPercent)
 
     return (
-        <article className="group relative rounded-md border border-transparent bg-white p-2.5 transition-colors duration-200 hover:border-gray-200">
-            <div className="relative overflow-hidden">
+        <article
+            className={`group relative rounded-md border border-transparent bg-white p-2.5 transition-colors duration-200 hover:border-gray-200 ${
+                viewMode === 'list' ? 'flex gap-4' : ''
+            }`}
+        >
+            <div className={`relative overflow-hidden ${viewMode === 'list' ? 'w-28 shrink-0 sm:w-40' : ''}`}>
                 <Link
                     aria-label={`View ${product.title}`}
-                    className="block aspect-[1.1] overflow-hidden bg-gray-100"
+                    className={`block overflow-hidden bg-gray-100 ${viewMode === 'list' ? 'aspect-square' : 'aspect-[1.1]'}`}
                     to={product.to}
                 >
                     <img
@@ -60,7 +65,7 @@ const ProductCard = ({
                 </div>
             </div>
 
-            <div className="pt-4">
+            <div className={viewMode === 'list' ? 'flex-1 py-2' : 'pt-4'}>
                 <p className="text-[10px] uppercase tracking-[0.2em] text-gray-500 transition-colors duration-200 group-hover:text-[#FF3B30]">
                     {product.category}
                 </p>
