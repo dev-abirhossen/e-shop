@@ -22,6 +22,7 @@ const ProductCard = ({
                 <Link
                     aria-label={`View ${product.title}`}
                     className={`block overflow-hidden bg-gray-100 ${viewMode === 'list' ? 'aspect-square' : 'aspect-[1.1]'}`}
+                    state={{ product }}
                     to={product.to}
                 >
                     <img
@@ -71,6 +72,7 @@ const ProductCard = ({
                 </p>
                 <Link
                     className="mt-2 block text-sm font-semibold leading-5 text-[#303030] transition-colors duration-200 group-hover:text-[#FF3B30]"
+                    state={{ product }}
                     to={product.to}
                 >
                     {product.title}

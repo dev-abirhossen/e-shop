@@ -1,10 +1,13 @@
 import React from 'react'
-import Breadcrumb from '../../../components/common/Breadcrumb'
-
+import Details from '../../../components/sections/product/productSingle/Details'
+import Description from '../../../components/sections/product/productSingle/Description'
+import RelatedProduct from '../../../components/sections/product/productSingle/RelatedProduct'
 const ProductSingleIndex = () => {
   return (
     <>
-        <Breadcrumb pageName={"Computers & Tablets    |    Laptop"}/>
+    <Details/>
+    <Description/>
+    <RelatedProduct/>
     </>
   )
 }
