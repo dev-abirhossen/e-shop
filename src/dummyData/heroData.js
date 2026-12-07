@@ -5,7 +5,7 @@ const heroData = {
     title: 'Your One-Stop\nElectronic Market',
     subtitle: 'Welcome to e-shop, a place where you can buy everything about electronics. Sale every day!',
     buttonText: 'Shop Now',
-    buttonRoute: '/shop',
+    buttonRoute: '/products',
     image: heroImage,
     imageAlt: 'Wireless headphones',
     features: [
